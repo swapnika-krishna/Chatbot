@@ -1,0 +1,6 @@
+{
+  "name": "ChatPilot – Personal AI Assistant",
+  "description": "A clean, responsive streaming AI chatbot powered by Express and the Gemini API, with light/dark themes, safe Markdown rendering, and copy/edit controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

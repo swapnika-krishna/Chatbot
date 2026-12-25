@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatPilot – Personal AI Assistant</title>
+    <meta
+      name="description"
+      content="ChatPilot is a clean, responsive personal AI assistant powered by the Gemini API with streaming answers, safe Markdown rendering, and light/dark themes."
+    />
+    <meta property="og:title" content="ChatPilot – Personal AI Assistant" />
+    <meta
+      property="og:description"
+      content="Ask questions and get clear, structured explanations and code examples with real-time streaming."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("chatpilot-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-theme", saved);
+          } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            document.documentElement.setAttribute("data-theme", "dark");
+          }
+        } catch (err) {
+          /* Ignore storage errors */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button
+            type="button"
+            id="themeToggle"
+            class="icon-btn"
+            aria-label="Switch to dark mode"
+            title="Toggle theme"
+          >
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <line x1="12" y1="2.5" x2="12" y2="5"></line>
+              <line x1="12" y1="19" x2="12" y2="21.5"></line>
+              <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+              <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+              <line x1="2.5" y1="12" x2="5" y2="12"></line>
+              <line x1="19" y1="12" x2="21.5" y2="12"></line>
+              <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+              <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+            </svg>
+          </button>
+        </div>
+
+        <h1 class="brand-title">ChatPilot</h1>
+
+        <div class="top-bar-right">
+          <button
+            type="button"
+            id="newChatBtn"
+            class="new-chat-btn"
+            aria-label="Start a new chat"
+            title="Clear current conversation"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            <span class="new-chat-label">New chat</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="chatMain" class="chat-main" aria-live="off">
+        <div class="chat-container">
+          <section id="welcome" class="welcome" aria-label="Welcome">
+            <div class="welcome-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+            </div>
+            <h2 class="welcome-title">How can I help you today?</h2>
+            <p class="welcome-subtitle">
+              Ask a question for a clear, step-by-step explanation, practical examples, or complete runnable code.
+            </p>
+            <div class="starter-grid">
+              <button
+                type="button"
+                class="starter-card"
+                data-prompt="Explain how REST APIs work with a simple definition, step-by-step flow, and a table comparing GET, POST, PUT, and DELETE."
+              >
+                <span class="starter-card-label">Explain REST APIs</span>
+                <span class="starter-card-hint">Definition, flow, and method table</span>
+              </button>
+              <button
+                type="button"
+                class="starter-card"
+                data-prompt="Write a complete JavaScript function that checks if a word is a palindrome, explain how it works, and show expected output."
+              >
+                <span class="starter-card-label">Palindrome checker</span>
+                <span class="starter-card-hint">Complete code and output</span>
+              </button>
+              <button
+                type="button"
+                class="starter-card"
+                data-prompt="Compare SQL and NoSQL databases in simple English with examples of when to use each."
+              >
+                <span class="starter-card-label">SQL vs. NoSQL</span>
+                <span class="starter-card-hint">Clear comparison and examples</span>
+              </button>
+            </div>
+          </section>
+
+          <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        </div>
+      </main>
+
+      <div class="composer-area">
+        <div class="composer-inner">
+          <div id="editBanner" class="edit-banner" hidden>
+            <span>Editing your previous message — send to revise this reply.</span>
+            <button type="button" id="cancelEditBtn" class="edit-cancel-btn">Cancel</button>
+          </div>
+
+          <form id="chatForm" class="composer-form" novalidate>
+            <textarea
+              id="promptInput"
+              class="composer-input"
+              rows="1"
+              placeholder="Ask ChatPilot anything..."
+              aria-label="Message input"
+              maxlength="12000"
+            ></textarea>
+
+            <div class="composer-controls">
+              <button type="button" id="stopBtn" class="stop-btn" hidden aria-label="Stop generating">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="3" y="3" width="10" height="10" rx="2"></rect>
+                </svg>
+                <span>Stop</span>
+              </button>
+
+              <button
+                type="submit"
+                id="sendBtn"
+                class="send-btn"
+                aria-label="Send message"
+                title="Send message"
+                disabled
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </button>
+            </div>
+          </form>
+
+          <footer class="site-footer">
+            This chatbot can make mistakes. Check important information.
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const THEME_KEY = "chatpilot-theme";
+
+        const ICONS = {
+          copy:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+            '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+            "</svg>",
+          check:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<polyline points="20 6 9 17 4 12"></polyline>' +
+            "</svg>",
+          edit:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>' +
+            '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>' +
+            "</svg>",
+          alert:
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="10"></circle>' +
+            '<line x1="12" y1="8" x2="12" y2="12"></line>' +
+            '<line x1="12" y1="16" x2="12.01" y2="16"></line>' +
+            "</svg>",
+        };
+
+        const state = {
+          messages: [], // Array of { id, role: 'user' | 'assistant', content, error?, codeBlocks? }
+          isStreaming: false,
+          editingIndex: null,
+          abortController: null,
+          nextId: 1,
+          rafPending: false,
+          activeAssistantId: null,
+        };
+
+        const themeToggle = document.getElementById("themeToggle");
+        const newChatBtn = document.getElementById("newChatBtn");
+        const chatMain = document.getElementById("chatMain");
+        const welcomeEl = document.getElementById("welcome");
+        const messagesEl = document.getElementById("messages");
+        const chatForm = document.getElementById("chatForm");
+        const promptInput = document.getElementById("promptInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const editBanner = document.getElementById("editBanner");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+        /* ---------- Theme Handling ---------- */
+        function applyTheme(theme) {
+          const next = theme === "dark" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          themeToggle.setAttribute(
+            "aria-label",
+            next === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          );
+          try {
+            localStorage.setItem(THEME_KEY, next);
+          } catch (err) {
+            /* Ignore storage errors */
+          }
+        }
+
+        applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+
+        themeToggle.addEventListener("click", function () {
+          const current = document.documentElement.getAttribute("data-theme");
+          applyTheme(current === "dark" ? "light" : "dark");
+        });
+
+        /* ---------- Safe Helpers ---------- */
+        function escapeHtml(text) {
+          return String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function sanitizeUrl(rawUrl) {
+          const trimmed = String(rawUrl || "").trim();
+          if (/^https?:\/\//i.test(trimmed)) {
+            return trimmed;
+          }
+          if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+            return trimmed;
+          }
+          return null;
+        }
+
+        async function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.top = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(textarea);
+          if (!ok) {
+            throw new Error("Copy failed");
+          }
+        }
+
+        function flashCopied(button, defaultLabel) {
+          const prevTimer = button.dataset.copyTimer;
+          if (prevTimer) {
+            clearTimeout(Number(prevTimer));
+          }
+          button.classList.add("is-copied");
+          button.innerHTML = ICONS.check + "<span>Copied</span>";
+          const timer = setTimeout(function () {
+            button.classList.remove("is-copied");
+            button.innerHTML = ICONS.copy + "<span>" + escapeHtml(defaultLabel) + "</span>";
+            delete button.dataset.copyTimer;
+          }, 1800);
+          button.dataset.copyTimer = String(timer);
+        }
+
+        /* ---------- Safe Markdown Renderer ---------- */
+        function renderInlineMarkdown(rawText) {
+          const escaped = escapeHtml(rawText);
+          const codeSpans = [];
+
+          // Protect inline code spans first so markers inside backticks stay literal
+          let out = escaped.replace(/`([^`\n]+)`/g, function (_, code) {
+            const idx = codeSpans.length;
+            codeSpans.push("<code>" + code + "</code>");
+            return "\u0000IC" + idx + "\u0000";
+          });
+
+          // Safe links [label](url)
+          out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (match, label, url) {
+            const decoded = url
+              .replace(/&amp;/g, "&")
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'");
+            const safe = sanitizeUrl(decoded);
+            if (!safe) {
+              return label;
+            }
+            return (
+              '<a href="' +
+              escapeHtml(safe) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              label +
+              "</a>"
+            );
+          });
+
+          // Bold + italic, bold, italic
+          out = out.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+          out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+          out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+          out = out.replace(/(^|[^_\w])_([^_\n]+)_(?![_\w])/g, "$1<em>$2</em>");
+
+          // Restore inline code spans
+          out = out.replace(/\u0000IC(\d+)\u0000/g, function (_, idx) {
+            return codeSpans[Number(idx)] || "";
+          });
+
+          return out;
+        }
+
+        function splitTableRow(line) {
+          let trimmed = line.trim();
+          if (trimmed.startsWith("|")) {
+            trimmed = trimmed.slice(1);
+          }
+          if (trimmed.endsWith("|")) {
+            trimmed = trimmed.slice(0, -1);
+          }
+          return trimmed.split("|").map(function (cell) {
+            return cell.trim();
+          });
+        }
+
+        function isTableSeparator(line) {
+          const trimmed = line.trim();
+          if (!trimmed.includes("|") && !trimmed.includes("-")) {
+            return false;
+          }
+          const cells = splitTableRow(trimmed);
+          if (cells.length === 0) {
+            return false;
+          }
+          return cells.every(function (cell) {
+            return /^:?-{3,}:?$/.test(cell);
+          });
+        }
+
+        function parseTableAlignments(line) {
+          return splitTableRow(line).map(function (cell) {
+            const left = cell.startsWith(":");
+            const right = cell.endsWith(":");
+            if (left && right) return "center";
+            if (right) return "right";
+            if (left) return "left";
+            return "";
+          });
+        }
+
+        function renderCodeBlockHtml(lang, code, msgId, codeIndex) {
+          const safeLang = (lang || "code").replace(/[^a-zA-Z0-9_#+-]/g, "").slice(0, 24) || "code";
+          return (
+            '<div class="code-block">' +
+            '<div class="code-block-header">' +
+            '<span class="code-lang">' +
+            escapeHtml(safeLang) +
+            "</span>" +
+            '<button type="button" class="code-copy-btn" data-action="copy-code" data-msg-id="' +
+            msgId +
+            '" data-code-index="' +
+            codeIndex +
+            '" aria-label="Copy code">' +
+            ICONS.copy +
+            "<span>Copy</span>" +
+            "</button>" +
+            "</div>" +
+            "<pre><code>" +
+            escapeHtml(code) +
+            "</code></pre>" +
+            "</div>"
+          );
+        }
+
+        function renderMarkdown(rawMarkdown, messageObj) {
+          const codeBlocks = [];
+          const blockTokens = [];
+          const normalized = String(rawMarkdown || "").replace(/\r\n/g, "\n");
+          const lines = normalized.split("\n");
+          const processedLines = [];
+
+          // Step 1: Extract fenced code blocks (supports unclosed blocks during streaming)
+          let i = 0;
+          while (i < lines.length) {
+            const openMatch = lines[i].match(/^```([a-zA-Z0-9_#+-]*)\s*$/);
+            if (openMatch) {
+              const lang = openMatch[1] || "code";
+              const buffer = [];
+              i += 1;
+              while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+                buffer.push(lines[i]);
+                i += 1;
+              }
+              if (i < lines.length && /^```\s*$/.test(lines[i])) {
+                i += 1;
+              }
+              const codeText = buffer.join("\n");
+              const idx = codeBlocks.length;
+              codeBlocks.push(codeText);
+              const token = "\u0000CB" + idx + "\u0000";
+              blockTokens.push(renderCodeBlockHtml(lang, codeText, messageObj.id, idx));
+              processedLines.push(token);
+              continue;
+            }
+            processedLines.push(lines[i]);
+            i += 1;
+          }
+
+          messageObj.codeBlocks = codeBlocks;
+
+          // Step 2: Parse block elements
+          const html = [];
+          i = 0;
+          while (i < processedLines.length) {
+            const line = processedLines[i];
+            const trimmed = line.trim();
+
+            if (!trimmed) {
+              i += 1;
+              continue;
+            }
+
+            // Code block placeholder
+            const cbMatch = trimmed.match(/^\u0000CB(\d+)\u0000$/);
+            if (cbMatch) {
+              html.push(blockTokens[Number(cbMatch[1])] || "");
+              i += 1;
+              continue;
+            }
+
+            // Horizontal rule
+            if (/^(\*{3,}|-{3,}|_{3,})$/.test(trimmed)) {
+              html.push("<hr />");
+              i += 1;
+              continue;
+            }
+
+            // Heading (H1-H4)
+            const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+            if (headingMatch) {
+              const level = headingMatch[1].length;
+              html.push(
+                "<h" + level + ">" + renderInlineMarkdown(headingMatch[2].trim()) + "</h" + level + ">"
+              );
+              i += 1;
+              continue;
+            }
+
+            // GFM Table
+            if (
+              line.includes("|") &&
+              i + 1 < processedLines.length &&
+              isTableSeparator(processedLines[i + 1])
+            ) {
+              const headers = splitTableRow(line);
+              const alignments = parseTableAlignments(processedLines[i + 1]);
+              i += 2;
+              const rows = [];
+              while (
+                i < processedLines.length &&
+                processedLines[i].trim() &&
+                processedLines[i].includes("|") &&
+                !/^\u0000CB\d+\u0000$/.test(processedLines[i].trim())
+              ) {
+                rows.push(splitTableRow(processedLines[i]));
+                i += 1;
+              }
+
+              let tableHtml = '<div class="table-wrap"><table><thead><tr>';
+              for (let c = 0; c < headers.length; c += 1) {
+                const align = alignments[c] ? ' style="text-align:' + alignments[c] + '"' : "";
+                tableHtml += "<th" + align + ">" + renderInlineMarkdown(headers[c]) + "</th>";
+              }
+              tableHtml += "</tr></thead><tbody>";
+              for (let r = 0; r < rows.length; r += 1) {
+                tableHtml += "<tr>";
+                for (let c = 0; c < headers.length; c += 1) {
+                  const align = alignments[c] ? ' style="text-align:' + alignments[c] + '"' : "";
+                  tableHtml += "<td" + align + ">" + renderInlineMarkdown(rows[r][c] || "") + "</td>";
+                }
+                tableHtml += "</tr>";
+              }
+              tableHtml += "</tbody></table></div>";
+              html.push(tableHtml);
+              continue;
+            }
+
+            // Blockquote
+            if (/^>\s?/.test(trimmed)) {
+              const quoteLines = [];
+              while (i < processedLines.length && /^>\s?/.test(processedLines[i].trim())) {
+                quoteLines.push(processedLines[i].trim().replace(/^>\s?/, ""));
+                i += 1;
+              }
+              const quoteBody = quoteLines
+                .map(function (ql) {
+                  return renderInlineMarkdown(ql);
+                })
+                .join("<br />");
+              html.push("<blockquote><p>" + quoteBody + "</p></blockquote>");
+              continue;
+            }
+
+            // Unordered list
+            if (/^\s*[-*+]\s+/.test(line)) {
+              const listItems = [];
+              while (i < processedLines.length && /^\s*[-*+]\s+/.test(processedLines[i])) {
+                listItems.push(processedLines[i].replace(/^\s*[-*+]\s+/, ""));
+                i += 1;
+              }
+              html.push(
+                "<ul>" +
+                  listItems
+                    .map(function (item) {
+                      return "<li>" + renderInlineMarkdown(item) + "</li>";
+                    })
+                    .join("") +
+                  "</ul>"
+              );
+              continue;
+            }
+
+            // Ordered list
+            if (/^\s*\d+[.)]\s+/.test(line)) {
+              const listItems = [];
+              while (i < processedLines.length && /^\s*\d+[.)]\s+/.test(processedLines[i])) {
+                listItems.push(processedLines[i].replace(/^\s*\d+[.)]\s+/, ""));
+                i += 1;
+              }
+              html.push(
+                "<ol>" +
+                  listItems
+                    .map(function (item) {
+                      return "<li>" + renderInlineMarkdown(item) + "</li>";
+                    })
+                    .join("") +
+                  "</ol>"
+              );
+              continue;
+            }
+
+            // Paragraph
+            const paraLines = [];
+            while (i < processedLines.length) {
+              const cur = processedLines[i];
+              const curTrim = cur.trim();
+              if (
+                !curTrim ||
+                /^\u0000CB\d+\u0000$/.test(curTrim) ||
+                /^(\*{3,}|-{3,}|_{3,})$/.test(curTrim) ||
+                /^#{1,4}\s+/.test(cur) ||
+                /^>\s?/.test(curTrim) ||
+                /^\s*[-*+]\s+/.test(cur) ||
+                /^\s*\d+[.)]\s+/.test(cur) ||
+                (cur.includes("|") &&
+                  i + 1 < processedLines.length &&
+                  isTableSeparator(processedLines[i + 1]))
+              ) {
+                break;
+              }
+              paraLines.push(cur);
+              i += 1;
+            }
+
+            html.push(
+              "<p>" +
+                paraLines
+                  .map(function (pl) {
+                    return renderInlineMarkdown(pl);
+                  })
+                  .join("<br />") +
+                "</p>"
+            );
+          }
+
+          return '<div class="markdown">' + html.join("") + "</div>";
+        }
+
+        /* ---------- UI Rendering ---------- */
+        function isNearBottom() {
+          return chatMain.scrollHeight - chatMain.scrollTop - chatMain.clientHeight < 120;
+        }
+
+        function scrollToBottom(force, instant) {
+          if (force || isNearBottom()) {
+            if (instant) {
+              chatMain.scrollTo({ top: chatMain.scrollHeight, behavior: "instant" });
+            } else {
+              chatMain.scrollTop = chatMain.scrollHeight;
+            }
+          }
+        }
+
+        function updateComposerState() {
+          const hasText = promptInput.value.trim().length > 0;
+          sendBtn.disabled = state.isStreaming || !hasText;
+          stopBtn.hidden = !state.isStreaming;
+          editBanner.hidden = state.editingIndex === null || state.isStreaming;
+          promptInput.setAttribute("aria-busy", state.isStreaming ? "true" : "false");
+        }
+
+        function autoResizeInput() {
+          promptInput.style.height = "auto";
+          const nextHeight = Math.min(Math.max(promptInput.scrollHeight, 36), 170);
+          promptInput.style.height = nextHeight + "px";
+        }
+
+        function buildAssistantBubbleInner(msg, isActiveStream) {
+          if (!msg.content && isActiveStream) {
+            return (
+              '<div class="typing-indicator" role="status" aria-label="ChatPilot is typing">' +
+              '<span class="typing-label">Thinking</span>' +
+              '<span class="typing-dot"></span>' +
+              '<span class="typing-dot"></span>' +
+              '<span class="typing-dot"></span>' +
+              "</div>"
+            );
+          }
+
+          if (!msg.content && msg.error) {
+            return (
+              '<div class="error-notice" role="alert">' +
+              ICONS.alert +
+              "<span>" +
+              escapeHtml(msg.error) +
+              "</span></div>"
+            );
+          }
+
+          let inner = renderMarkdown(msg.content, msg);
+          if (msg.error) {
+            inner +=
+              '<div class="inline-error-banner" role="alert">' +
+              ICONS.alert +
+              "<span>" +
+              escapeHtml(msg.error) +
+              "</span></div>";
+          }
+          return inner;
+        }
+
+        function createMessageElement(msg) {
+          const wrapper = document.createElement("article");
+          wrapper.className = "message message-" + msg.role + (msg.error && !msg.content ? " is-error" : "");
+          wrapper.dataset.msgId = String(msg.id);
+
+          const bubble = document.createElement("div");
+          bubble.className = "message-bubble";
+
+          if (msg.role === "user") {
+            bubble.textContent = msg.content;
+            wrapper.appendChild(bubble);
+
+            const actions = document.createElement("div");
+            actions.className = "message-actions";
+            actions.innerHTML =
+              '<button type="button" class="action-btn" data-action="copy-msg" data-msg-id="' +
+              msg.id +
+              '" aria-label="Copy prompt">' +
+              ICONS.copy +
+              "<span>Copy</span></button>" +
+              '<button type="button" class="action-btn" data-action="edit-msg" data-msg-id="' +
+              msg.id +
+              '" aria-label="Edit prompt">' +
+              ICONS.edit +
+              "<span>Edit</span></button>";
+            wrapper.appendChild(actions);
+          } else {
+            const isActiveStream = state.isStreaming && state.activeAssistantId === msg.id;
+            bubble.innerHTML = buildAssistantBubbleInner(msg, isActiveStream);
+            wrapper.appendChild(bubble);
+
+            const actions = document.createElement("div");
+            actions.className = "message-actions";
+            if (!isActiveStream && msg.content) {
+              actions.innerHTML =
+                '<button type="button" class="action-btn" data-action="copy-msg" data-msg-id="' +
+                msg.id +
+                '" aria-label="Copy answer">' +
+                ICONS.copy +
+                "<span>Copy</span></button>";
+            }
+            wrapper.appendChild(actions);
+          }
+
+          return wrapper;
+        }
+
+        function renderAllMessages(forceScroll) {
+          welcomeEl.hidden = state.messages.length > 0;
+          messagesEl.innerHTML = "";
+          for (let i = 0; i < state.messages.length; i += 1) {
+            messagesEl.appendChild(createMessageElement(state.messages[i]));
+          }
+          scrollToBottom(Boolean(forceScroll));
+        }
+
+        function renderActiveAssistantNow() {
+          const id = state.activeAssistantId;
+          if (id === null) {
+            return;
+          }
+          const msg = state.messages.find(function (m) {
+            return m.id === id;
+          });
+          const el = messagesEl.querySelector('[data-msg-id="' + id + '"]');
+          if (!msg || !el) {
+            return;
+          }
+          const bubble = el.querySelector(".message-bubble");
+          const actions = el.querySelector(".message-actions");
+          const isActive = state.isStreaming && state.activeAssistantId === id;
+          const stick = isNearBottom();
+
+          el.classList.toggle("is-error", Boolean(msg.error && !msg.content));
+          bubble.innerHTML = buildAssistantBubbleInner(msg, isActive);
+
+          if (!isActive && msg.content) {
+            actions.innerHTML =
+              '<button type="button" class="action-btn" data-action="copy-msg" data-msg-id="' +
+              msg.id +
+              '" aria-label="Copy answer">' +
+              ICONS.copy +
+              "<span>Copy</span></button>";
+          } else {
+            actions.innerHTML = "";
+          }
+
+          if (stick) {
+            scrollToBottom(true, true);
+          }
+        }
+
+        function scheduleActiveAssistantUpdate(immediate) {
+          if (immediate) {
+            renderActiveAssistantNow();
+            return;
+          }
+          if (state.rafPending) {
+            return;
+          }
+          state.rafPending = true;
+          requestAnimationFrame(function () {
+            state.rafPending = false;
+            renderActiveAssistantNow();
+          });
+        }
+
+        function finalizeAssistantElement(msg) {
+          const el = messagesEl.querySelector('[data-msg-id="' + msg.id + '"]');
+          if (!el) {
+            renderAllMessages(false);
+            return;
+          }
+          const stick = isNearBottom();
+          const bubble = el.querySelector(".message-bubble");
+          const actions = el.querySelector(".message-actions");
+
+          el.classList.toggle("is-error", Boolean(msg.error && !msg.content));
+          bubble.innerHTML = buildAssistantBubbleInner(msg, false);
+          if (msg.content) {
+            actions.innerHTML =
+              '<button type="button" class="action-btn" data-action="copy-msg" data-msg-id="' +
+              msg.id +
+              '" aria-label="Copy answer">' +
+              ICONS.copy +
+              "<span>Copy</span></button>";
+          } else {
+            actions.innerHTML = "";
+          }
+          if (stick) {
+            scrollToBottom(true);
+          }
+        }
+
+        /* ---------- Chat Actions ---------- */
+        function cancelEdit() {
+          state.editingIndex = null;
+          promptInput.value = "";
+          autoResizeInput();
+          updateComposerState();
+        }
+
+        function clearChat() {
+          if (state.abortController) {
+            state.abortController.abort();
+            state.abortController = null;
+          }
+          state.messages = [];
+          state.isStreaming = false;
+          state.activeAssistantId = null;
+          state.editingIndex = null;
+          promptInput.value = "";
+          autoResizeInput();
+          renderAllMessages(true);
+          updateComposerState();
+          promptInput.focus();
+        }
+
+        async function sendPrompt(rawText) {
+          const text = String(rawText || "").trim();
+          if (!text || state.isStreaming) {
+            return;
+          }
+
+          // If editing an earlier prompt, trim conversation from that prompt onward
+          if (state.editingIndex !== null && state.editingIndex >= 0 && state.editingIndex < state.messages.length) {
+            state.messages = state.messages.slice(0, state.editingIndex);
+            state.editingIndex = null;
+          }
+
+          const userMessage = {
+            id: state.nextId++,
+            role: "user",
+            content: text,
+          };
+          const assistantMessage = {
+            id: state.nextId++,
+            role: "assistant",
+            content: "",
+            error: "",
+            codeBlocks: [],
+          };
+
+          state.messages.push(userMessage, assistantMessage);
+          state.isStreaming = true;
+          state.activeAssistantId = assistantMessage.id;
+
+          promptInput.value = "";
+          autoResizeInput();
+          renderAllMessages(true);
+          updateComposerState();
+
+          const payloadMessages = state.messages
+            .slice(0, -1)
+            .filter(function (m) {
+              return (m.role === "user" || m.role === "assistant") && m.content.trim();
+            })
+            .map(function (m) {
+              return { role: m.role, content: m.content };
+            });
+
+          const controller = new AbortController();
+          state.abortController = controller;
+
+          try {
+            const response = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ messages: payloadMessages }),
+              signal: controller.signal,
+            });
+
+            if (!response.ok) {
+              let errorMessage = "Unable to reach ChatPilot right now. Please try again.";
+              try {
+                const errData = await response.json();
+                if (errData && typeof errData.error === "string" && errData.error.trim()) {
+                  errorMessage = errData.error.trim();
+                }
+              } catch (parseErr) {
+                /* Use default friendly error */
+              }
+              assistantMessage.error = errorMessage;
+              return;
+            }
+
+            if (!response.body) {
+              assistantMessage.error = "Streaming is not supported in this browser.";
+              return;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+            let receivedDone = false;
+
+            function processSseBlock(block) {
+              if (!block) {
+                return;
+              }
+              const lines = block.split(/\r?\n/);
+              const dataLines = [];
+              for (let l = 0; l < lines.length; l += 1) {
+                const line = lines[l];
+                if (!line || line.startsWith(":")) {
+                  continue;
+                }
+                if (line.startsWith("data:")) {
+                  dataLines.push(line.slice(5).replace(/^ /, ""));
+                }
+              }
+              if (dataLines.length === 0) {
+                return;
+              }
+
+              let eventObj;
+              try {
+                eventObj = JSON.parse(dataLines.join("\n"));
+              } catch (jsonErr) {
+                return;
+              }
+
+              if (!eventObj || typeof eventObj !== "object") {
+                return;
+              }
+
+              if (eventObj.type === "delta" && typeof eventObj.text === "string" && eventObj.text.length > 0) {
+                const isFirstChunk = assistantMessage.content.length === 0;
+                assistantMessage.content += eventObj.text;
+                scheduleActiveAssistantUpdate(isFirstChunk);
+              } else if (eventObj.type === "error") {
+                assistantMessage.error =
+                  eventObj.message || "Something went wrong while generating the response.";
+              } else if (eventObj.type === "done") {
+                receivedDone = true;
+              }
+            }
+
+            while (true) {
+              const result = await reader.read();
+              if (result.done) {
+                buffer += decoder.decode();
+                break;
+              }
+              buffer += decoder.decode(result.value, { stream: true });
+
+              const events = buffer.split(/\r?\n\r?\n/);
+              buffer = events.pop() || "";
+
+              for (let e = 0; e < events.length; e += 1) {
+                processSseBlock(events[e]);
+              }
+            }
+
+            // Flush any final SSE event that arrived without a trailing blank line
+            if (buffer.trim()) {
+              const remaining = buffer.split(/\r?\n\r?\n/);
+              for (let e = 0; e < remaining.length; e += 1) {
+                processSseBlock(remaining[e]);
+              }
+            }
+
+            if (!assistantMessage.content && !assistantMessage.error) {
+              assistantMessage.error = receivedDone
+                ? "No reply was returned for that message. Please try asking again."
+                : "The connection ended before a reply arrived. Please try again.";
+            } else if (!receivedDone && !assistantMessage.error) {
+              assistantMessage.error =
+                "The reply may be incomplete because the connection closed early.";
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              if (!assistantMessage.content) {
+                assistantMessage.error = "Generation stopped.";
+              }
+            } else {
+              assistantMessage.error =
+                "Connection lost. Please check your internet connection and try again.";
+            }
+          } finally {
+            state.isStreaming = false;
+            state.abortController = null;
+            state.activeAssistantId = null;
+            finalizeAssistantElement(assistantMessage);
+            updateComposerState();
+            promptInput.focus();
+          }
+        }
+
+        /* ---------- Event Listeners ---------- */
+        chatForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          sendPrompt(promptInput.value);
+        });
+
+        promptInput.addEventListener("input", function () {
+          autoResizeInput();
+          updateComposerState();
+        });
+
+        promptInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            if (!state.isStreaming && promptInput.value.trim()) {
+              sendPrompt(promptInput.value);
+            }
+          }
+        });
+
+        stopBtn.addEventListener("click", function () {
+          if (state.abortController) {
+            state.abortController.abort();
+          }
+        });
+
+        cancelEditBtn.addEventListener("click", function () {
+          cancelEdit();
+          promptInput.focus();
+        });
+
+        newChatBtn.addEventListener("click", clearChat);
+
+        welcomeEl.addEventListener("click", function (event) {
+          const card = event.target.closest(".starter-card");
+          if (!card || state.isStreaming) {
+            return;
+          }
+          const prompt = card.getAttribute("data-prompt");
+          if (prompt) {
+            sendPrompt(prompt);
+          }
+        });
+
+        messagesEl.addEventListener("click", async function (event) {
+          const button = event.target.closest("button[data-action]");
+          if (!button) {
+            return;
+          }
+
+          const action = button.dataset.action;
+          const msgId = Number(button.dataset.msgId);
+          const msgIndex = state.messages.findIndex(function (m) {
+            return m.id === msgId;
+          });
+          if (msgIndex === -1) {
+            return;
+          }
+          const msg = state.messages[msgIndex];
+
+          if (action === "copy-msg") {
+            try {
+              await copyText(msg.content);
+              flashCopied(button, "Copy");
+            } catch (err) {
+              /* Ignore clipboard error */
+            }
+          } else if (action === "copy-code") {
+            const codeIdx = Number(button.dataset.codeIndex);
+            const codeText = msg.codeBlocks && msg.codeBlocks[codeIdx];
+            if (typeof codeText === "string") {
+              try {
+                await copyText(codeText);
+                flashCopied(button, "Copy");
+              } catch (err) {
+                /* Ignore clipboard error */
+              }
+            }
+          } else if (action === "edit-msg") {
+            if (state.isStreaming) {
+              return;
+            }
+            state.editingIndex = msgIndex;
+            promptInput.value = msg.content;
+            autoResizeInput();
+            updateComposerState();
+            promptInput.focus();
+            promptInput.setSelectionRange(promptInput.value.length, promptInput.value.length);
+          }
+        });
+
+        updateComposerState();
+        promptInput.focus();
+      })();
+    </script>
+  </body>
+</html>
